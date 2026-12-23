@@ -1,0 +1,16 @@
+{
+  "name": "vikabase",
+  "owner": {
+    "name": "VikaBase"
+  },
+  "metadata": {
+    "description": "The VikaBase plugin for Cursor: shared records, docs, files, skills and apps."
+  },
+  "plugins": [
+    {
+      "name": "vikabase",
+      "source": "./cursor",
+      "description": "Connect Cursor to VikaBase's MCP server and shared workspace skill."
+    }
+  ]
+}

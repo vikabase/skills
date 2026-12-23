@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "vikabase",
+  "description": "Official VikaBase plugins for Claude Code.",
+  "owner": {
+    "name": "VikaBase",
+    "url": "https://vikabase.com"
+  },
+  "metadata": {
+    "description": "VikaBase, the cloud database and workspace for AI agents, in Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "vikabase",
+      "source": "./claude",
+      "description": "Drive a VikaBase workspace and create complete workspace apps. Writes land at once with write access and wait for review otherwise.",
+      "category": "productivity",
+      "homepage": "https://vikabase.com",
+      "author": {
+        "name": "VikaBase",
+        "url": "https://vikabase.com"
+      },
+      "license": "MIT",
+      "keywords": [
+        "vikabase",
+        "knowledge-base",
+        "change-request",
+        "workspace-app",
+        "mcp"
+      ]
+    }
+  ]
+}

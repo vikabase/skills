@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vikabase": {
+      "type": "streamable-http",
+      "url": "https://vikabase.com/api/mcp"
+    }
+  }
+}

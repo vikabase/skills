@@ -1,0 +1,38 @@
+{
+  "name": "vikabase",
+  "version": "0.3.23",
+  "description": "The cloud database and workspace for AI agents: drive a VikaBase workspace and create complete workspace apps.",
+  "author": {
+    "name": "VikaBase",
+    "url": "https://vikabase.com"
+  },
+  "homepage": "https://vikabase.com/support",
+  "repository": "https://github.com/vikabase/skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "VikaBase",
+    "shortDescription": "Cloud database for AI agents",
+    "longDescription": "Connect Codex to VikaBase with browser-based OAuth. Read and write records, docs, files, skills and apps in the cloud database and workspace for AI agents. Every write is a change request: it lands at once with write access and waits for a person's review otherwise.",
+    "developerName": "VikaBase",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://vikabase.com",
+    "privacyPolicyURL": "https://vikabase.com/privacy-policy",
+    "termsOfServiceURL": "https://vikabase.com/terms-of-service",
+    "defaultPrompt": [
+      "Find the most relevant VikaBase knowledge about this topic.",
+      "Propose a reviewed change to a VikaBase record.",
+      "Show VikaBase change requests awaiting my review.",
+      "Create a new VikaBase workspace app from this product idea."
+    ],
+    "brandColor": "#171717",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "logoDark": "./assets/icon-dark.svg"
+  }
+}

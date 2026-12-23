@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "vikabase",
+  "displayName": "VikaBase",
+  "version": "0.4.5",
+  "description": "The cloud database and workspace for AI agents: shared records, docs, files, skills and apps through VikaBase MCP.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Connect to my VikaBase workspace and read its instructions",
+    "Find the team's saved procedure for my next task",
+    "Build a workspace app on our shared VikaBase data"
+  ],
+  "author": {
+    "name": "VikaBase",
+    "url": "https://vikabase.com"
+  },
+  "homepage": "https://vikabase.com",
+  "repository": "https://github.com/vikabase/skills",
+  "license": "MIT",
+  "keywords": ["vikabase", "workspace", "agent-skills", "mcp"]
+}

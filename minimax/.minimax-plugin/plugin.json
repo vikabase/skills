@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "vikabase",
+  "displayName": "VikaBase",
+  "version": "1.0.8",
+  "description": "Work with the records, docs, files and skills your team shares in VikaBase.",
+  "author": "VikaBase",
+  "icon": "icon.png",
+  "category": "Productivity",
+  "exampleQueries": [
+    "Find the latest customer follow-up in our VikaBase workspace.",
+    "Read our team instructions and save this work as a linked record."
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": ["skills/vikabase/SKILL.md"]
+}

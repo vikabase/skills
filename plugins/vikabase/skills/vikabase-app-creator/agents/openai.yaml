@@ -1,0 +1,4 @@
+interface:
+  display_name: "VikaBase App Creator"
+  short_description: "Create or continuously evolve VikaBase AirApps"
+  default_prompt: "Use $vikabase-app-creator with $vikabase to create an isolated workspace app or continuously evolve an identified AirApp and its related resources through a review-first workflow."

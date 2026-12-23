@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "vikabase": {
+      "type": "http",
+      "url": "https://vikabase.com/api/mcp",
+      "oauth_resource": "https://vikabase.com/api/mcp"
+    }
+  }
+}

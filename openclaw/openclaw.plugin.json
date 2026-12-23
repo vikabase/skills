@@ -1,0 +1,7 @@
+{
+  "id": "vikabase",
+  "name": "VikaBase",
+  "description": "Work with VikaBase workspace data using the VikaBase skill.",
+  "skills": ["./skills"],
+  "configSchema": {"type": "object", "additionalProperties": false}
+}

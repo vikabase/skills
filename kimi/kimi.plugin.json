@@ -1,0 +1,21 @@
+{
+  "name": "vikabase",
+  "version": "1.0.5",
+  "description": "Work with the records, docs, files and skills your team shares in VikaBase.",
+  "author": "VikaBase",
+  "homepage": "https://vikabase.com",
+  "license": "MIT",
+  "keywords": ["vikabase"],
+  "interface": {
+    "displayName": "VikaBase",
+    "shortDescription": "The workspace your team and agents share",
+    "developerName": "VikaBase",
+    "websiteURL": "https://vikabase.com"
+  },
+  "skills": "./skills/",
+  "mcpServers": {
+    "vikabase": {
+      "url": "https://vikabase.com/api/mcp"
+    }
+  }
+}

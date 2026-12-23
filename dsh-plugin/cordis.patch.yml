@@ -1,0 +1,6 @@
+- insert:
+    - id: vikabase
+      name: '@vikabase/dsh-plugin'
+      config:
+        baseUrl: 'https://vikabase.com'
+        serverName: 'vikabase'

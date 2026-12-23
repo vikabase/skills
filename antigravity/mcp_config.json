@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "vikabase": {
+      "serverUrl": "https://vikabase.com/api/mcp"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "vikabase",
+  "version": "1.0.5",
+  "description": "Work with the records, docs, files and skills your team shares in VikaBase from Grok Build.",
+  "author": {
+    "name": "VikaBase",
+    "url": "https://vikabase.com"
+  },
+  "homepage": "https://vikabase.com",
+  "repository": "https://github.com/vikabase/skills.git",
+  "license": "MIT",
+  "keywords": ["vikabase", "vikabase workspace"]
+}

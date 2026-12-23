@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "vikabase": {
+      "timeout": 30000,
+      "type": "streamableHttp",
+      "url": "https://vikabase.com/api/mcp"
+    }
+  }
+}

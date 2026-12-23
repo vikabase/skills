@@ -1,0 +1,10 @@
+{
+  "name": "vikabase",
+  "version": "0.4.5",
+  "description": "The cloud database and workspace for AI agents: shared records, docs, files, skills and apps through VikaBase MCP.",
+  "mcpServers": {
+    "vikabase": {
+      "httpUrl": "https://vikabase.com/api/mcp"
+    }
+  }
+}

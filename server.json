@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.vikabase/vikabase",
+  "description": "The system of record for AI agents — cloud database where agents and people share data.",
+  "version": "0.1.2",
+  "repository": {
+    "url": "https://github.com/vikabase/skills",
+    "source": "github"
+  },
+  "websiteUrl": "https://vikabase.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://vikabase.com/api/mcp"
+    }
+  ]
+}

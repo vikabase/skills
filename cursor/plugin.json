@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vikabase",
+  "version": "0.4.5",
+  "description": "The cloud database and workspace for AI agents: shared records, docs, files, skills and apps through VikaBase MCP.",
+  "author": {
+    "name": "VikaBase",
+    "url": "https://vikabase.com"
+  },
+  "homepage": "https://vikabase.com",
+  "repository": "https://github.com/vikabase/skills",
+  "license": "MIT",
+  "keywords": ["vikabase", "workspace", "agent-skills", "mcp"]
+}
