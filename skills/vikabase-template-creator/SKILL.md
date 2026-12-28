@@ -7,6 +7,8 @@ description: >-
   clean `vikabase-cli check`. Use when contributing to or auditing github.com/vikabase/templates,
   when a template looks correct but reads cheap, or before publishing a batch. Delegates format and
   correctness to vikabase-app-creator; this skill only adds the publishing bar on top.
+metadata:
+  version: "1.19.1"
 ---
 
 # VikaBase Template Creator

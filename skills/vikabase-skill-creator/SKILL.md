@@ -6,6 +6,8 @@ description: >-
   carries the complete app-creator contract — how a package is formatted, versioned and verified —
   in full. Connection and write rules come from the companion `vikabase` skill, and this entry says
   how to get it when it is not installed.
+metadata:
+  version: "1.19.1"
 ---
 
 # VikaBase App Creator
@@ -501,14 +503,17 @@ For an explicitly selected `local-preview`, run `pnpm dev`, open the actual loca
 
 In local-preview mode, verify against **real** data before submitting anything. Open the local URL without
 `?demo=1`, choose VikaBase Cloud or enter a custom VikaBase origin, and complete the browser OAuth
-flow. Do not require a CLI login, device code, or pasted API key for this interactive path.
+flow. Do not require a CLI login, device code, or pasted Agent key for this interactive path.
 
 Environment bootstrap remains available for non-interactive CI and explicit operator testing:
 
 ```bash
-VIKABASE_BASE_URL=https://vikabase.com \
-  VIKABASE_API_KEY=… VIKABASE_SPACE_ID=… pnpm dev              # Cloud
+# Cloud: the operator or CI has already set VIKABASE_API_KEY and VIKABASE_SPACE_ID
+VIKABASE_BASE_URL=https://vikabase.com pnpm dev
 ```
+
+Never write a key into a command, a file or the chat, and never ask for one to be pasted. If those two
+are not set, use the browser sign-in above.
 
 Confirm the configured Bases return real records. The interactive local path authenticates the user
 through a delegated API permission grant; the deployed AirApp instead uses the viewer's ambient

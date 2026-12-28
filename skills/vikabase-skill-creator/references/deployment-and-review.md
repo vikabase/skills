@@ -8,7 +8,7 @@ Read the `vikabase` skill first (where to find it: "Always read the `vikabase` s
 `SKILL.md`). For Cloud, use the already-selected `vikabase-cli` connection or local
 shell environment, confirm the selected Space, and sanitize all connection reporting. If no
 credential exists, sign in with the two-turn flow in the `vikabase` skill's `references/connect-and-space.md`
-(`vikabase-cli login --no-wait`, then `--resume-code` in a later turn); never ask for a key in chat.
+(`vikabase-cli login --no-wait`, then `login --resume` in a later turn); never ask for a key in chat.
 
 Never print `~/.vikabase-cli/.env`, API keys, cookies, or authorization headers.
 
