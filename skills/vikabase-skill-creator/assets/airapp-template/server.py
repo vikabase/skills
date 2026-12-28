@@ -14,7 +14,7 @@ Homebrew Python) outside a virtualenv. VikaBase builds a per-run virtualenv for
 apps that do have dependencies; this one needs none.
 
 **What this host deliberately does NOT do: the OAuth gateway.** `server.js` uses
-`busabase-sdk/airapp-node`'s `createBusabaseAirAppLocalGateway` for `/auth/*`
+`vikabase-sdk/airapp-node`'s `createBusabaseAirAppLocalGateway` for `/auth/*`
 and to proxy `/api/v1` with credentials attached server-side. That exists for
 the *standalone* case — an app running outside VikaBase, which has to obtain a
 credential of its own. It is not reimplemented here: porting an OAuth flow into
@@ -55,7 +55,7 @@ STANDALONE_NOTICE = {
     "message": (
         "This is a Python AirApp, which runs inside VikaBase only. The OAuth "
         "gateway that lets an app authenticate itself when run standalone is "
-        "provided by busabase-sdk for Node hosts and is not reimplemented here. "
+        "provided by vikabase-sdk for Node hosts and is not reimplemented here. "
         "Open this app from its VikaBase node instead."
     ),
 }

@@ -1,10 +1,10 @@
-import { createBusabaseClient } from "busabase-sdk";
-import { airAppRecordFields, createAirAppRecords } from "busabase-sdk/airapp";
+import { createVikaBaseClient } from "vikabase-sdk";
+import { airAppRecordFields, createAirAppRecords } from "vikabase-sdk/airapp";
 import { appConfig } from "./app/js/config.js";
 
 // The website is a read-only projection of the blueprint's declared Bases.
 // Its key stays in the Worker: never proxy a visitor-selected API route.
-export function createSiteWorker(config = appConfig, makeClient = createBusabaseClient) {
+export function createSiteWorker(config = appConfig, makeClient = createVikaBaseClient) {
   const bases = new Map(config.schema.bases.map((base) => [base.key, base]));
   const visible = (record, base) => ({
     id: record.id,

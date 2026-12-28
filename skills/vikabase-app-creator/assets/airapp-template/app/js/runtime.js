@@ -1,8 +1,8 @@
 /**
  * Where am I running? — the app's single entry point for that question.
  *
- * The probe itself is the SDK's: `detectAirAppRuntime()` from `busabase-sdk/airapp`
- * (vendored as `../vendor/busabase-airapp.js`) asks this app's own server
+ * The probe itself is the SDK's: `detectAirAppRuntime()` from `vikabase-sdk/airapp`
+ * (vendored as `../vendor/vikabase-airapp.js`) asks this app's own server
  * (`server.js`), which reads the `BUSABASE_AIRAPP_RUNTIME` env var VikaBase
  * injects when it spawns the app. The SDK owns the rules that kept breaking in
  * hand-written copies: a relative path, a JSON content-type check, a 3 s
@@ -25,7 +25,7 @@ import {
   AIRAPP_RUNTIME_UNKNOWN,
   detectAirAppRuntime,
   shouldUseLocalAirAppGateway,
-} from "../vendor/busabase-airapp.js";
+} from "../vendor/vikabase-airapp.js";
 
 /**
  * `{ runtime, hosted, devProxy, determined }`. Never rejects, and the answer is

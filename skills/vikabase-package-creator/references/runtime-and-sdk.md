@@ -11,8 +11,8 @@ below before judging one:
 - Hono server with `@hono/node-server`.
 - Vanilla HTML/CSS/JavaScript browser code.
 - No runtime build step, React, Vite, JSX, SWC, native binary, subprocess, browser automation, or secrets in browser code. The default starter does not consume third-party credentials; approved server integrations follow the engine-specific rules below.
-- `busabase-sdk` pinned to the exact latest version resolved during scaffolding (0.99.0 or newer: the
-  first with the browser AirApp helpers on `busabase-sdk/airapp`, which the app imports from a
+- `vikabase-sdk` pinned to the exact latest version resolved during scaffolding (0.99.0 or newer: the
+  first with the browser AirApp helpers on `vikabase-sdk/airapp`, which the app imports from a
   vendored bundle).
 
 These constraints are authoritative for higher-level App-in-Skill creators too. They may define the
@@ -157,7 +157,7 @@ limits who can open the site: anyone with the address can, and the address can b
 
 ### A site that reads and writes workspace data: `site.access`
 
-A site's Worker uses the same `/api/v1` and the same `busabase-sdk` as every other VikaBase client. The only
+A site's Worker uses the same `/api/v1` and the same `vikabase-sdk` as every other VikaBase client. The only
 difference is who it is: a visitor is not signed in, so each deploy gives the Worker an Agent key of its own.
 
 | Binding | What it is |
@@ -167,7 +167,7 @@ difference is who it is: a visitor is not signed in, so each deploy gives the Wo
 | `env.BUSABASE_SPACE_ID` | This workspace. The key works here and nowhere else |
 | `env.BUSABASE_AIRAPP_RUNTIME` | `"site"` |
 
-A Worker has no `process.env`, so pass all three to the client yourself; `new Busabase()` with no arguments
+A Worker has no `process.env`, so pass all three to the client yourself; `new VikaBase()` with no arguments
 finds nothing.
 
 Ask for the level the site needs in `airapp.json`. Leave it out and the key is read-only:
@@ -208,10 +208,10 @@ Worker is the only thing between a stranger and that. So:
   could abuse.
 
 **Bundle the SDK into the Worker.** `site.entry` must be one file with no imports, so write the Worker as a
-source file that imports `busabase-sdk`, then bundle it:
+source file that imports `vikabase-sdk`, then bundle it:
 
 ```bash
-npm install busabase-sdk esbuild
+npm install vikabase-sdk esbuild
 npx esbuild src/worker.js --bundle --format=esm --platform=neutral --outfile=vendor/worker.js
 ```
 
@@ -291,8 +291,8 @@ These are server runtime behaviors, not browser provider capabilities.
 A shop that lists products and takes orders. `src/worker.js`:
 
 ```js
-import { createBusabaseClient } from "busabase-sdk";
-import { createAirAppRecords } from "busabase-sdk/airapp";
+import { createVikaBaseClient } from "vikabase-sdk";
+import { createAirAppRecords } from "vikabase-sdk/airapp";
 
 // Base ids from the workspace; fields are the Bases' slugs.
 const PRODUCTS = "<products base id>";
@@ -303,7 +303,7 @@ const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    const client = createBusabaseClient({
+    const client = createVikaBaseClient({
       baseUrl: env.BUSABASE_BASE_URL,
       apiKey: env.BUSABASE_API_KEY,
       spaceId: env.BUSABASE_SPACE_ID,
@@ -387,9 +387,9 @@ session.
 (`/account/send-code`, `/account/verify`, `/account`, `/account/sign-out`):
 
 ```js
-import { Busabase, appUserSessionCookie, clearAppUserSessionCookie, getAppUserSessionToken } from "busabase-sdk";
+import { VikaBase, appUserSessionCookie, clearAppUserSessionCookie, getAppUserSessionToken } from "vikabase-sdk";
 
-const bb = new Busabase({ baseUrl: env.BUSABASE_BASE_URL, apiKey: env.BUSABASE_API_KEY, spaceId: env.BUSABASE_SPACE_ID });
+const bb = new VikaBase({ baseUrl: env.BUSABASE_BASE_URL, apiKey: env.BUSABASE_API_KEY, spaceId: env.BUSABASE_SPACE_ID });
 
 await bb.appUsers.sendCode({ appId, email, locale: siteLanguage, ip: request.headers.get("CF-Connecting-IP") ?? undefined });
 const { sessionToken, user } = await bb.appUsers.verify({ appId, email, code }); // then Set-Cookie: appUserSessionCookie(sessionToken)
@@ -495,9 +495,9 @@ Do not conflate deployment actions with runtime data access.
 
 | Context | Client | Auth |
 | --- | --- | --- |
-| Agent creating Folder/Bases/AirApp/CRs | VikaBase CLI, REST, or `createBusabaseClient` | Cloud Agent key |
-| AirApp browser reading its Bases | `createBusabaseClient` against its own origin | ambient logged-in browser session |
-| A published site's Worker (`site` engine) | `createBusabaseClient` with `env.BUSABASE_BASE_URL` | the site's own Agent key, `env.BUSABASE_API_KEY` |
+| Agent creating Folder/Bases/AirApp/CRs | VikaBase CLI, REST, or `createVikaBaseClient` | Cloud Agent key |
+| AirApp browser reading its Bases | `createVikaBaseClient` against its own origin | ambient logged-in browser session |
+| A published site's Worker (`site` engine) | `createVikaBaseClient` with `env.BUSABASE_BASE_URL` | the site's own Agent key, `env.BUSABASE_API_KEY` |
 
 Never pass your own Agent key into generated AirApp files. A site's key is put there by VikaBase at deploy
 time; never copy it anywhere else.
@@ -520,11 +520,11 @@ There is no Cloud path fork and no bridge prefix. Do not hard-code an absolute V
 ## Browser Client
 
 ```js
-import { createBusabaseClient } from "../vendor/busabase-sdk.js";
+import { createVikaBaseClient } from "../vendor/vikabase-sdk.js";
 import { appConfig } from "./config.js";
 
 export function createRuntimeClient() {
-  return createBusabaseClient({
+  return createVikaBaseClient({
     baseUrl: window.location.origin,
     ...(appConfig.spaceId ? { spaceId: appConfig.spaceId } : {}),
   });
@@ -561,7 +561,7 @@ asking the SDK (below), not by probing on its own. Both ship in the template; ke
 is the same in either language — only the host that serves it differs.
 
 ```js
-import { describeBusabaseAirAppRuntime } from "busabase-sdk/airapp-node";
+import { describeBusabaseAirAppRuntime } from "vikabase-sdk/airapp-node";
 
 // The SDK owns the presence-based `hosted` decision and preserves unknown
 // future engine names instead of treating them as standalone.
@@ -569,8 +569,8 @@ const airappRuntime = describeBusabaseAirAppRuntime();
 app.get("/__airapp/runtime", (context) => context.json(airappRuntime));
 ```
 
-The browser half is the SDK's, not the app's. `detectAirAppRuntime()` from `busabase-sdk/airapp`
-(vendored as `app/vendor/busabase-airapp.js`) asks that endpoint and encodes every rule a hand-written
+The browser half is the SDK's, not the app's. `detectAirAppRuntime()` from `vikabase-sdk/airapp`
+(vendored as `app/vendor/vikabase-airapp.js`) asks that endpoint and encodes every rule a hand-written
 probe has to get right: the **relative** path `__airapp/runtime` (no leading slash — under the Local
 Node engine a leading slash resolves against vikabase's origin root), a JSON `content-type` check (a
 hosted origin's catch-all route can answer `200` with an HTML shell, and `response.ok` alone would
@@ -579,7 +579,7 @@ never from a list of engine names. The scaffold's `app/js/runtime.js` is just th
 
 ```js
 // app/js/runtime.js
-import { detectAirAppRuntime, shouldUseLocalAirAppGateway } from "../vendor/busabase-airapp.js";
+import { detectAirAppRuntime, shouldUseLocalAirAppGateway } from "../vendor/vikabase-airapp.js";
 
 export const getRuntime = () => detectAirAppRuntime(); // { runtime, hosted, devProxy, determined }
 export const shouldUseLocalGateway = (runtime) => shouldUseLocalAirAppGateway(runtime);
@@ -609,13 +609,13 @@ only for an independently opened local `npm run dev` process. That setup offers 
 VikaBase Cloud origin and one custom-origin option, then submits to Hono's server-side OAuth start
 route. Do not direct the user to `vikabase-cli login`, device-code login, or an Agent-key field.
 
-Use `createAirAppConnectGate()` from `busabase-sdk/airapp-gate` for the browser half of this
+Use `createAirAppConnectGate()` from `vikabase-sdk/airapp-gate` for the browser half of this
 boundary — the connect screen, the Space-selection screen, and the state machine that decides which
 one is owed. Do not hand-roll this UI per app; every App-in-Skill that did carried a duplicated
 ~160-line renderer plus a byte-identical stylesheet across dozens of apps before this existed. Pass
 `shouldGate: () => !isDemo() && shouldUseLocalGateway(runtime)` explicitly — never let the gate infer
 whether it is needed from a status probe, for the same reason hostname detection is banned below. Import
-`busabase-sdk/airapp-gate.css` (or vendor it, matching how `busabase-sdk` itself is vendored) for the
+`vikabase-sdk/airapp-gate.css` (or vendor it, matching how `vikabase-sdk` itself is vendored) for the
 default look; it is themed entirely through `--bb-gate-*` custom properties, so match `appConfig`'s
 accent color by overriding them rather than forking the renderer. `gate.pass({ onReady })` returns
 `true` once the app may load data; call `gate.status()` afterward if the UI needs to display the
@@ -623,7 +623,7 @@ connected Space (e.g. in a settings panel).
 
 The Hono boundary must:
 
-1. create a `busabase-airapp` OAuth request with PKCE S256 through `busabase-sdk`;
+1. create a `busabase-airapp` OAuth request with PKCE S256 through `vikabase-sdk`;
 2. keep state and verifier server-side for at most five minutes;
 3. accept only an exact loopback callback, then validate state and `iss` before code exchange;
 3b. refuse to start at all when the request's own origin is not loopback, returning a concrete next
@@ -640,7 +640,7 @@ The Hono boundary must:
    persists the token set when needed and never includes a credential in a browser response;
 8. call `revokeBusabaseAirAppOAuthCredential()` on logout, then remove the local registration.
 
-Use `createBusabaseAirAppLocalGateway()` from `busabase-sdk/airapp-node` for this boundary. It owns
+Use `createBusabaseAirAppLocalGateway()` from `vikabase-sdk/airapp-node` for this boundary. It owns
 the pending PKCE request, credential rotation, auth verification, validated Space persistence,
 logout, and `/api/v1` proxy. Do not copy those mechanics into each app. The browser may request a
 Space through `/auth/space`, but the gateway validates membership and ignores any browser-provided
@@ -676,18 +676,18 @@ An environment key stays in the shell and is attached server-side. It must never
 committed file, and the browser must never see one. It does not replace the OAuth setup flow in an
 interactive generated app.
 
-**Asset references must be relative** (`./styles.css`, `./js/app.js`, `../vendor/busabase-sdk.js`). Under the Local Node engine the app is reverse-proxied onto a *sub-path* of vikabase's origin, so an absolute `src="/js/app.js"` resolves against the origin root — vikabase itself — and 404s. `pnpm check` rejects absolute asset references. `/api/v1/…` is exempt: it is an API call, not an asset.
+**Asset references must be relative** (`./styles.css`, `./js/app.js`, `../vendor/vikabase-sdk.js`). Under the Local Node engine the app is reverse-proxied onto a *sub-path* of vikabase's origin, so an absolute `src="/js/app.js"` resolves against the origin root — vikabase itself — and 404s. `pnpm check` rejects absolute asset references. `/api/v1/…` is exempt: it is an API call, not an asset.
 
 Without environment bootstrap the app still runs: standalone production mode shows the OAuth
 connection gate and `?demo=1` renders deterministic Demo data. Once connected, authentication
 readiness and resource readiness are separate states. A VikaBase-hosted AirApp — recognized by
 `BUSABASE_AIRAPP_RUNTIME`, never by hostname — never calls `/auth/status` or `/auth/start`,
 skips the local OAuth gate, and constructs
-`createBusabaseClient({ baseUrl: window.location.origin })` without a credential. Cloud's `/api/v1`
+`createVikaBaseClient({ baseUrl: window.location.origin })` without a credential. Cloud's `/api/v1`
 auth layer validates the same-origin browser request, resolves the Better Auth session, and scopes
 the request to the viewer's active Space.
 
-The published `busabase-sdk` ESM file can contain bare imports such as `@orpc/client`; a browser cannot resolve those imports directly. During local scaffolding, exact-pinned `esbuild-wasm` bundles the exact-pinned SDK into `app/vendor/busabase-sdk.js` (the client), `app/vendor/busabase-airapp.js` (the `busabase-sdk/airapp` helpers) and `app/vendor/busabase-airapp-gate.js` (the connect gate, with its stylesheet). `npm run build:sdk` rebuilds all of them. Commit the generated files as reviewed AirApp source. `start` only runs `node server.js`, so Nodepod never invokes a build tool, native binary, or subprocess. This is a dependency bridge, not an application framework: the AirApp remains Hono plus vanilla HTML, CSS, and JavaScript. Never expose `node_modules` through a static route or replace this with a third-party CDN.
+The published `vikabase-sdk` ESM file can contain bare imports such as `@orpc/client`; a browser cannot resolve those imports directly. During local scaffolding, exact-pinned `esbuild-wasm` bundles the exact-pinned SDK into `app/vendor/vikabase-sdk.js` (the client), `app/vendor/vikabase-airapp.js` (the `vikabase-sdk/airapp` helpers) and `app/vendor/vikabase-airapp-gate.js` (the connect gate, with its stylesheet). `npm run build:sdk` rebuilds all of them. Commit the generated files as reviewed AirApp source. `start` only runs `node server.js`, so Nodepod never invokes a build tool, native binary, or subprocess. This is a dependency bridge, not an application framework: the AirApp remains Hono plus vanilla HTML, CSS, and JavaScript. Never expose `node_modules` through a static route or replace this with a third-party CDN.
 
 The Demo provider is dynamically imported before the VikaBase provider. Consequently `?demo=1` remains deterministic and can render even before the SDK bundle exists, while production mode loads the SDK only when needed.
 
@@ -707,13 +707,13 @@ The UI calls only the provider interface. The demo provider is deterministic. Th
 
 ## Reading And Writing Records
 
-The scaffold's provider is built on `createAirAppRecords` (`busabase-sdk/airapp`, vendored as
-`app/vendor/busabase-airapp.js`); keep it that way instead of re-deriving the plumbing. Apps used to
+The scaffold's provider is built on `createAirAppRecords` (`vikabase-sdk/airapp`, vendored as
+`app/vendor/vikabase-airapp.js`); keep it that way instead of re-deriving the plumbing. Apps used to
 carry their own `readPage` / `findRecord` / `upsert` / `isQueued` and their own copy of the "sent for
 review" sentence, and a fix to any of them had to be applied to each copy by hand.
 
 ```js
-import { airAppWriteMessage, createAirAppRecords } from "../../vendor/busabase-airapp.js";
+import { airAppWriteMessage, createAirAppRecords } from "../../vendor/vikabase-airapp.js";
 
 const records = createAirAppRecords(client, { appId: appConfig.appId });
 
@@ -752,7 +752,7 @@ state.notice = airAppWriteMessage(outcome, { locale }); // "Saved." / "Sent for 
 
 The exact ids in generated config are deployment bootstrap, not a local product-settings database.
 Persistent configuration, workflow state, and domain data live in VikaBase and are read through
-`busabase-sdk` from the most appropriate native node:
+`vikabase-sdk` from the most appropriate native node:
 
 - Folder and Node identity define the app root, hierarchy, ownership, and resource map.
 - Base and native View hold structured settings, policies, workflow rows, review queues, status, and

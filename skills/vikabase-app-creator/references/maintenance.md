@@ -155,8 +155,8 @@ Preserve outside the requested scope:
 
 Do not create a replacement workspace or touch unrelated resources merely because maintenance mode
 was selected. For runtime migrations, update the necessary client, provider, server, bundle,
-config, lockfile, and checks. Current AirApps use the exact-pinned `busabase-sdk`,
-`createBusabaseClient`, same-origin `/api/v1`, relative assets, and no `/__busabase_api__/` prefix or
+config, lockfile, and checks. Current AirApps use the exact-pinned `vikabase-sdk`,
+`createVikaBaseClient`, same-origin `/api/v1`, relative assets, and no `/__busabase_api__/` prefix or
 browser credential.
 
 For legacy projects without a blueprint, treat the canonical deployment config as the maintenance

@@ -16,7 +16,7 @@ const source = (
 )
   .replace(/^import .*;$/gm, "")
   .replace("export default createSiteWorker();", "")
-  .replace("config = appConfig, makeClient = createBusabaseClient", "config, makeClient");
+  .replace("config = appConfig, makeClient = createVikaBaseClient", "config, makeClient");
 const { createSiteWorker } = await import(
   `data:text/javascript,${encodeURIComponent(`const airAppRecordFields = record => record.fields; const createAirAppRecords = client => ({ readPage: client.readPage });\n${source}`)}`
 );

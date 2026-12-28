@@ -1,23 +1,13 @@
-import { homedir } from "node:os";
-import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import {
   createBusabaseAirAppLocalGateway,
   describeBusabaseAirAppRuntime,
-} from "busabase-sdk/airapp-node";
+} from "vikabase-sdk/airapp-node";
 import { Hono } from "hono";
 
 const app = new Hono();
-const environment = {
-  BUSABASE_BASE_URL: process.env.VIKABASE_BASE_URL,
-  BUSABASE_API_KEY: process.env.VIKABASE_API_KEY,
-  BUSABASE_SPACE_ID: process.env.VIKABASE_SPACE_ID,
-};
 const gateway = createBusabaseAirAppLocalGateway({
-  cloudBaseUrl: "https://vikabase.com",
-  credentialStore: { rootDir: join(homedir(), ".vikabase-cli") },
-  environment,
   appId: "__APP_SLUG__",
   successPath: "/",
   errorPath: "/",
@@ -58,7 +48,7 @@ app.all("/api/v1/*", (context) => gateway.proxy(context.req.raw));
  * the gateway's own `/auth/status`.
  *
  * The browser reads it through the SDK's `detectAirAppRuntime()`
- * (`busabase-sdk/airapp`, see `app/js/runtime.js`), which fetches it
+ * (`vikabase-sdk/airapp`, see `app/js/runtime.js`), which fetches it
  * RELATIVELY (`__airapp/runtime`, no leading slash). Under the Local Node
  * engine the app is reverse-proxied onto a sub-path of vikabase's origin, so a
  * leading slash resolves against the origin root — vikabase itself — and 404s.
@@ -66,7 +56,7 @@ app.all("/api/v1/*", (context) => gateway.proxy(context.req.raw));
 // Keep presence-based hosting detection centralized in the SDK. The helper
 // also preserves unknown future engine names while exposing a narrowed
 // `knownRuntime` for callers that genuinely need engine-specific behavior.
-const airappRuntime = describeBusabaseAirAppRuntime({ ...process.env, ...environment });
+const airappRuntime = describeBusabaseAirAppRuntime();
 app.get("/__airapp/runtime", (context) => context.json(airappRuntime));
 console.log(`AirApp runtime: ${airappRuntime.runtime}`);
 

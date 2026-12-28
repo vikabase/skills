@@ -82,13 +82,13 @@ const RESOURCE_COLLECTIONS = ["docs", "drives", "whiteboards", "forms", "workflo
 const VAULT_KEY = /^[A-Z][A-Z0-9_]*$/;
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 /**
- * The first busabase-sdk that ships the browser AirApp helpers on `busabase-sdk/airapp`
+ * The first vikabase-sdk that ships the browser AirApp helpers on `vikabase-sdk/airapp`
  * (`detectAirAppRuntime`, `createAirAppRecords`, `airAppWriteMessage`, ...) which the
  * scaffolded app imports from its vendored bundle. An older SDK has none of them, so
  * the scaffold refuses it instead of producing an app that fails in the browser.
  */
 export const MIN_SDK_VERSION = "0.99.0";
-/** The browser helpers a scaffolded app imports from `busabase-sdk/airapp`. */
+/** The browser helpers a scaffolded app imports from `vikabase-sdk/airapp`. */
 const AIRAPP_BROWSER_HELPERS = [
   "detectAirAppRuntime",
   "shouldUseLocalAirAppGateway",
@@ -488,7 +488,7 @@ export async function readBlueprint(filePath) {
 const requireAirAppHelpers = (version) => {
   if (versionOlderThan(version, MIN_SDK_VERSION)) {
     throw new Error(
-      `busabase-sdk ${version} has no AirApp helpers (busabase-sdk/airapp); the scaffold needs ${MIN_SDK_VERSION} or newer.`,
+      `vikabase-sdk ${version} has no AirApp helpers (vikabase-sdk/airapp); the scaffold needs ${MIN_SDK_VERSION} or newer.`,
     );
   }
   return version;
@@ -500,12 +500,12 @@ export async function resolveSdkVersion(requestedVersion) {
       throw new Error("--sdk-version must be an exact version.");
     return requireAirAppHelpers(requestedVersion);
   }
-  const { stdout } = await execFileAsync("npm", ["view", "busabase-sdk", "version", "--json"], {
+  const { stdout } = await execFileAsync("npm", ["view", "vikabase-sdk", "version", "--json"], {
     timeout: 30_000,
   });
   const version = JSON.parse(stdout);
   if (typeof version !== "string" || !EXACT_VERSION.test(version)) {
-    throw new Error("npm returned an invalid busabase-sdk version.");
+    throw new Error("npm returned an invalid vikabase-sdk version.");
   }
   return requireAirAppHelpers(version);
 }
@@ -514,12 +514,12 @@ export async function verifyInstalledSdk(projectPath) {
   // The browser helpers are checked last, and only once the Node entry points
   // passed, so a failure names the first thing that is actually missing.
   const probe = [
-    'Promise.all([import("busabase-sdk"), import("busabase-sdk/airapp-node")])',
+    'Promise.all([import("vikabase-sdk"), import("vikabase-sdk/airapp-node")])',
     ".then(([sdk, airapp]) => {",
-    '  if (typeof sdk.createBusabaseClient !== "function") process.exit(2);',
+    '  if (typeof sdk.createVikaBaseClient !== "function") process.exit(2);',
     '  if (typeof airapp.createBusabaseAirAppLocalGateway !== "function") process.exit(3);',
     '  if (typeof airapp.describeBusabaseAirAppRuntime !== "function") process.exit(4);',
-    '  return import("busabase-sdk/airapp");',
+    '  return import("vikabase-sdk/airapp");',
     "})",
     ".then((browser) => {",
     `  for (const name of ${JSON.stringify(AIRAPP_BROWSER_HELPERS)}) {`,
@@ -535,21 +535,21 @@ export async function verifyInstalledSdk(projectPath) {
     });
   } catch (error) {
     if (error?.code === 2)
-      throw new Error("Installed busabase-sdk does not export createBusabaseClient.");
+      throw new Error("Installed vikabase-sdk does not export createVikaBaseClient.");
     if (error?.code === 3)
       throw new Error(
-        "Installed busabase-sdk does not provide the required AirApp gateway export createBusabaseAirAppLocalGateway.",
+        "Installed vikabase-sdk does not provide the required AirApp gateway export createBusabaseAirAppLocalGateway.",
       );
     if (error?.code === 4)
       throw new Error(
-        "Installed busabase-sdk does not provide the required runtime export describeBusabaseAirAppRuntime.",
+        "Installed vikabase-sdk does not provide the required runtime export describeBusabaseAirAppRuntime.",
       );
     if (error?.code === 5)
       throw new Error(
-        `Installed busabase-sdk does not provide the required browser AirApp helper ${String(error?.stderr || "").trim()} (busabase-sdk/airapp); use ${MIN_SDK_VERSION} or newer.`,
+        `Installed vikabase-sdk does not provide the required browser AirApp helper ${String(error?.stderr || "").trim()} (vikabase-sdk/airapp); use ${MIN_SDK_VERSION} or newer.`,
       );
     throw new Error(
-      `Unable to import installed busabase-sdk: ${error?.stderr || error?.message || error}`,
+      `Unable to import installed vikabase-sdk: ${error?.stderr || error?.message || error}`,
     );
   }
 }
@@ -629,7 +629,7 @@ const deploymentConfig = (blueprint, runtime = "node") => ({
 });
 
 /**
- * Bundle `busabase-sdk` for the browser into `<output>/app/vendor/` in a throwaway
+ * Bundle `vikabase-sdk` for the browser into `<output>/app/vendor/` in a throwaway
  * project. A Python AirApp has no `package.json` (VikaBase would read one as a Node
  * app), so there is nowhere in the app to run `build:sdk`; but its browser half is
  * the same as a Node app's and imports the same bundles. The commands are the
@@ -831,11 +831,11 @@ export async function checkGeneratedProject(projectPath, { requireBundle = true 
   const missing = [];
   for (const relative of required)
     if (!(await pathExists(path.join(root, relative)))) missing.push(relative);
-  const bundlePath = path.join(root, "app/vendor/busabase-sdk.js");
-  const airappBundlePath = path.join(root, "app/vendor/busabase-airapp.js");
-  if (requireBundle && !(await pathExists(bundlePath))) missing.push("app/vendor/busabase-sdk.js");
+  const bundlePath = path.join(root, "app/vendor/vikabase-sdk.js");
+  const airappBundlePath = path.join(root, "app/vendor/vikabase-airapp.js");
+  if (requireBundle && !(await pathExists(bundlePath))) missing.push("app/vendor/vikabase-sdk.js");
   if (requireBundle && !(await pathExists(airappBundlePath)))
-    missing.push("app/vendor/busabase-airapp.js");
+    missing.push("app/vendor/vikabase-airapp.js");
   if (missing.length) throw new Error(`Generated project missing: ${missing.join(", ")}`);
 
   // Only a Node app records its SDK version, in `package.json`; a Python app's
@@ -843,9 +843,9 @@ export async function checkGeneratedProject(projectPath, { requireBundle = true 
   let sdkVersion;
   if (isNode) {
     const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
-    sdkVersion = packageJson.dependencies?.["busabase-sdk"];
+    sdkVersion = packageJson.dependencies?.["vikabase-sdk"];
     if (!EXACT_VERSION.test(String(sdkVersion || "")))
-      throw new Error("busabase-sdk must use an exact version.");
+      throw new Error("vikabase-sdk must use an exact version.");
     if (!EXACT_VERSION.test(String(packageJson.devDependencies?.["esbuild-wasm"] || ""))) {
       throw new Error("esbuild-wasm must use an exact version.");
     }
@@ -877,12 +877,12 @@ export async function checkGeneratedProject(projectPath, { requireBundle = true 
     const missingHelper = AIRAPP_BROWSER_HELPERS.find((name) => !airappBundle.includes(name));
     if (missingHelper)
       throw new Error(
-        `Browser AirApp bundle lacks ${missingHelper}; rebuild it with npm run build:sdk against busabase-sdk ${MIN_SDK_VERSION} or newer.`,
+        `Browser AirApp bundle lacks ${missingHelper}; rebuild it with npm run build:sdk against vikabase-sdk ${MIN_SDK_VERSION} or newer.`,
       );
   }
   if (isNode && versionOlderThan(sdkVersion, MIN_SDK_VERSION))
     throw new Error(
-      `busabase-sdk ${sdkVersion} has no AirApp helpers (busabase-sdk/airapp); use ${MIN_SDK_VERSION} or newer.`,
+      `vikabase-sdk ${sdkVersion} has no AirApp helpers (vikabase-sdk/airapp); use ${MIN_SDK_VERSION} or newer.`,
     );
 
   const blueprint = JSON.parse(await readFile(path.join(root, "airapp-blueprint.json"), "utf8"));
@@ -921,7 +921,7 @@ export async function checkGeneratedProject(projectPath, { requireBundle = true 
   }
   const files = await collectTextFiles(path.join(root, "app"));
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
-  if (!source.includes("createBusabaseClient"))
+  if (!source.includes("createVikaBaseClient"))
     throw new Error("SDK client integration is missing.");
   const providerSource = await readFile(
     path.join(root, "app/js/providers/busabase-provider.js"),
@@ -995,10 +995,10 @@ export async function checkGeneratedProject(projectPath, { requireBundle = true 
     if (!serverSource.includes("/auth/"))
       throw new Error("server.py must answer /auth/* with an explanation that it is hosted-only.");
   }
-  // Space selection now lives in busabase-sdk/airapp-gate's createAirAppConnectGate(),
+  // Space selection now lives in vikabase-sdk/airapp-gate's createAirAppConnectGate(),
   // not a hand-rolled literal route in each app's own source.
   if (!source.includes("createAirAppConnectGate"))
-    throw new Error("Browser setup must use busabase-sdk/airapp-gate's createAirAppConnectGate().");
+    throw new Error("Browser setup must use vikabase-sdk/airapp-gate's createAirAppConnectGate().");
   return {
     ok: true,
     sdkVersion,

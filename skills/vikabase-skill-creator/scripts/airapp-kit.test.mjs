@@ -19,7 +19,7 @@ const execFileAsync = promisify(execFile);
 // Comments may explain why `autoMerge` is absent; only code can force review.
 const codeOnly = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-// What busabase-sdk/airapp exports for the browser from 0.99.0 on.
+// What vikabase-sdk/airapp exports for the browser from 0.99.0 on.
 const BROWSER_HELPERS = [
   "detectAirAppRuntime",
   "shouldUseLocalAirAppGateway",
@@ -218,7 +218,7 @@ test("scaffolds and checks a project without network access", async () => {
   });
   assert.equal(result.sdkVersion, "0.99.0");
   const packageJson = JSON.parse(await readFile(path.join(outputPath, "package.json"), "utf8"));
-  assert.equal(packageJson.dependencies["busabase-sdk"], "0.99.0");
+  assert.equal(packageJson.dependencies["vikabase-sdk"], "0.99.0");
   const config = await readFile(path.join(outputPath, "app/js/config.js"), "utf8");
   const provider = await readFile(
     path.join(outputPath, "app/js/providers/busabase-provider.js"),
@@ -243,7 +243,7 @@ test("scaffolds and checks a project without network access", async () => {
   assert.doesNotMatch(codeOnly(provider), /autoMerge/);
   assert.match(
     packageJson.scripts["build:sdk"],
-    /dist\/airapp\.js .*app\/vendor\/busabase-airapp\.js/,
+    /dist\/airapp\.js .*app\/vendor\/vikabase-airapp\.js/,
   );
   const runtime = await readFile(path.join(outputPath, "app/js/runtime.js"), "utf8");
   assert.match(runtime, /detectAirAppRuntime/);
@@ -322,13 +322,13 @@ test("emits and consumes custom per-Base read budgets", async () => {
   for (const root of [outputPath, pythonOutputPath]) {
     const vendorPath = path.join(root, "app/vendor");
     await mkdir(vendorPath, { recursive: true });
-    await writeFile(path.join(vendorPath, "busabase-sdk.js"), "x".repeat(10_001), "utf8");
+    await writeFile(path.join(vendorPath, "vikabase-sdk.js"), "x".repeat(10_001), "utf8");
     await writeFile(
-      path.join(vendorPath, "busabase-airapp.js"),
+      path.join(vendorPath, "vikabase-airapp.js"),
       "export { detectAirAppRuntime, shouldUseLocalAirAppGateway, createAirAppRecords, airAppWriteMessage };",
       "utf8",
     );
-    await writeFile(path.join(vendorPath, "busabase-airapp-gate.js"), "x".repeat(1_001), "utf8");
+    await writeFile(path.join(vendorPath, "vikabase-airapp-gate.js"), "x".repeat(1_001), "utf8");
   }
   await assert.rejects(checkGeneratedProject(outputPath), /Missing site Worker bundle/);
   await assert.rejects(
@@ -579,12 +579,12 @@ test("scaffolds a Desktop app without requiring a Space id", async () => {
 
 test("verifies the installed SDK client export", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "vikabase-app-creator-sdk-test-"));
-  const modulePath = path.join(temporary, "node_modules", "busabase-sdk");
+  const modulePath = path.join(temporary, "node_modules", "vikabase-sdk");
   await mkdir(path.join(modulePath, "dist"), { recursive: true });
   await writeFile(
     path.join(modulePath, "package.json"),
     JSON.stringify({
-      name: "busabase-sdk",
+      name: "vikabase-sdk",
       type: "module",
       exports: {
         ".": "./dist/index.js",
@@ -596,7 +596,7 @@ test("verifies the installed SDK client export", async () => {
   );
   await writeFile(
     path.join(modulePath, "dist", "index.js"),
-    "export const createBusabaseClient = () => ({});\n",
+    "export const createVikaBaseClient = () => ({});\n",
     "utf8",
   );
   await writeFile(
@@ -610,7 +610,7 @@ test("verifies the installed SDK client export", async () => {
 
 test("rejects an installed SDK without the local AirApp gateway export", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "vikabase-app-creator-sdk-gateway-test-"));
-  const sdkRoot = path.join(temporary, "node_modules", "busabase-sdk");
+  const sdkRoot = path.join(temporary, "node_modules", "vikabase-sdk");
   await mkdir(path.join(sdkRoot, "dist"), { recursive: true });
   await writeFile(
     path.join(sdkRoot, "package.json"),
@@ -625,7 +625,7 @@ test("rejects an installed SDK without the local AirApp gateway export", async (
   );
   await writeFile(
     path.join(sdkRoot, "dist", "index.js"),
-    "export const createBusabaseClient = () => ({});\n",
+    "export const createVikaBaseClient = () => ({});\n",
     "utf8",
   );
   await writeFile(path.join(sdkRoot, "dist", "airapp-node.js"), "export {};\n", "utf8");
@@ -635,7 +635,7 @@ test("rejects an installed SDK without the local AirApp gateway export", async (
 
 test("rejects an installed SDK without the runtime report export", async () => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "vikabase-app-creator-sdk-runtime-test-"));
-  const sdkRoot = path.join(temporary, "node_modules", "busabase-sdk");
+  const sdkRoot = path.join(temporary, "node_modules", "vikabase-sdk");
   await mkdir(path.join(sdkRoot, "dist"), { recursive: true });
   await writeFile(
     path.join(sdkRoot, "package.json"),
@@ -650,7 +650,7 @@ test("rejects an installed SDK without the runtime report export", async () => {
   );
   await writeFile(
     path.join(sdkRoot, "dist", "index.js"),
-    "export const createBusabaseClient = () => ({});\n",
+    "export const createVikaBaseClient = () => ({});\n",
     "utf8",
   );
   await writeFile(
@@ -664,9 +664,9 @@ test("rejects an installed SDK without the runtime report export", async () => {
 
 test("rejects an installed SDK without the browser AirApp helpers", async () => {
   // 0.98.0 and earlier export the Node gateway and the runtime report but not
-  // `busabase-sdk/airapp`'s browser helpers, which the scaffolded app imports.
+  // `vikabase-sdk/airapp`'s browser helpers, which the scaffolded app imports.
   const temporary = await mkdtemp(path.join(os.tmpdir(), "vikabase-app-creator-sdk-browser-test-"));
-  const sdkRoot = path.join(temporary, "node_modules", "busabase-sdk");
+  const sdkRoot = path.join(temporary, "node_modules", "vikabase-sdk");
   await mkdir(path.join(sdkRoot, "dist"), { recursive: true });
   await writeFile(
     path.join(sdkRoot, "package.json"),
@@ -682,7 +682,7 @@ test("rejects an installed SDK without the browser AirApp helpers", async () => 
   );
   await writeFile(
     path.join(sdkRoot, "dist", "index.js"),
-    "export const createBusabaseClient = () => ({});\n",
+    "export const createVikaBaseClient = () => ({});\n",
     "utf8",
   );
   await writeFile(
@@ -868,14 +868,14 @@ test("scaffolds a Python app: airapp.json and server.py, no package.json, no ser
   // Its own check needs the bundles the browser imports, like a Node app's does.
   await assert.rejects(
     execFileAsync(process.execPath, ["scripts/check.mjs"], { cwd: outputPath }),
-    (error) => /Missing: app\/vendor\/busabase-sdk\.js/.test(error.stderr),
+    (error) => /Missing: app\/vendor\/vikabase-sdk\.js/.test(error.stderr),
   );
   const vendorPath = path.join(outputPath, "app/vendor");
   await mkdir(vendorPath, { recursive: true });
-  await writeFile(path.join(vendorPath, "busabase-sdk.js"), "x".repeat(10_001), "utf8");
-  await writeFile(path.join(vendorPath, "busabase-airapp-gate.js"), "x".repeat(1_001), "utf8");
+  await writeFile(path.join(vendorPath, "vikabase-sdk.js"), "x".repeat(10_001), "utf8");
+  await writeFile(path.join(vendorPath, "vikabase-airapp-gate.js"), "x".repeat(1_001), "utf8");
   await writeFile(
-    path.join(vendorPath, "busabase-airapp.js"),
+    path.join(vendorPath, "vikabase-airapp.js"),
     "export { detectAirAppRuntime, shouldUseLocalAirAppGateway, createAirAppRecords, airAppWriteMessage };",
     "utf8",
   );
@@ -885,7 +885,7 @@ test("scaffolds a Python app: airapp.json and server.py, no package.json, no ser
   assert.match(generatedCheck.stdout, /AirApp checks OK \(python\)/);
   assert.equal((await checkGeneratedProject(outputPath, { requireBundle: true })).ok, true);
   await writeFile(
-    path.join(vendorPath, "busabase-airapp.js"),
+    path.join(vendorPath, "vikabase-airapp.js"),
     "// bundle from an old SDK\n",
     "utf8",
   );

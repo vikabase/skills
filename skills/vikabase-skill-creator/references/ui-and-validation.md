@@ -237,8 +237,8 @@ node --check server.js
 
 Static checks must verify:
 
-- exact `busabase-sdk` version, no range;
-- `createBusabaseClient` present and targeting `window.location.origin`;
+- exact `vikabase-sdk` version, no range;
+- `createVikaBaseClient` present and targeting `window.location.origin`;
 - same-origin `/api/v1` client path for Cloud, with no obsolete bridge prefix;
 - no API key, Bearer header, React, Vite, or mutation bypass;
 - declared Bases and procedures match blueprint;

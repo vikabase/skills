@@ -1,4 +1,4 @@
-import { airAppRecordFields, createAirAppRecords } from "../../vendor/busabase-airapp.js";
+import { airAppRecordFields, createAirAppRecords } from "../../vendor/vikabase-airapp.js";
 import { createRuntimeClient } from "../busabase-client.js";
 import { appConfig } from "../config.js";
 
@@ -12,7 +12,7 @@ const requireProcedure = (procedure, allowed = allowedReads) => {
 const PENDING_CHANGE_REQUEST_LIMIT = 20;
 const PENDING_STATUSES = ["in_review", "changes_requested", "approved", "conflict"];
 
-// The record plumbing is the SDK's (`createAirAppRecords`, busabase-sdk/airapp):
+// The record plumbing is the SDK's (`createAirAppRecords`, vikabase-sdk/airapp):
 // one page per call, `fields` already pulled out of the head commit, and writes
 // that never pass `autoMerge`. This provider keeps only what is the app's own:
 // which procedures it allows itself and how a record maps onto the UI's row
