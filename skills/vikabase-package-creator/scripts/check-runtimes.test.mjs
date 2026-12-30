@@ -58,17 +58,17 @@ const browserFiles = (opts) => ({
     2,
   )};`,
   "app/js/messages.js": "export const messages = {};",
-  "app/js/runtime.js": `import { detectAirAppRuntime } from "../vendor/busabase-airapp.js";
+  "app/js/runtime.js": `import { detectAirAppRuntime } from "../vendor/vikabase-airapp.js";
 export const getRuntime = () => detectAirAppRuntime();`,
-  "app/js/busabase-client.js": `import { createBusabaseClient } from "busabase-sdk";
-export const client = createBusabaseClient({ baseUrl: window.location.origin });`,
+  "app/js/busabase-client.js": `import { createVikaBaseClient } from "vikabase-sdk";
+export const client = createVikaBaseClient({ baseUrl: window.location.origin });`,
   "app/js/providers/busabase-provider.js": `export const load = async (client, base) =>
   client.records.list({ baseId: base.baseId, limit: base.readLimit });`,
   "app/js/providers/demo-provider.js": "export const demo = [];",
   // The real template mounts the gate in both runtimes: for a hosted-only Python
   // app it is where a standalone run is told it cannot work.
   "app/js/app.js": `import { getRuntime } from "./runtime.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 export const blocked = (appConfig, runtime) => appConfig.hostedOnly && !runtime.hosted;
 export async function main() {
   const metrics = [
@@ -79,7 +79,7 @@ export async function main() {
 }`,
 });
 
-const NODE_SERVER = `import { createBusabaseAirAppLocalGateway, describeBusabaseAirAppRuntime } from "busabase-sdk/airapp-node";
+const NODE_SERVER = `import { createBusabaseAirAppLocalGateway, describeBusabaseAirAppRuntime } from "vikabase-sdk/airapp-node";
 const gateway = createBusabaseAirAppLocalGateway({});
 const airappRuntime = describeBusabaseAirAppRuntime();
 // routes: "/auth/status" "/auth/start" "/auth/callback" "/auth/space" "/auth/logout"
@@ -87,7 +87,7 @@ const airappRuntime = describeBusabaseAirAppRuntime();
 export { gateway, airappRuntime };
 `;
 
-// The check only looks for the helper names a bundle built from busabase-sdk
+// The check only looks for the helper names a bundle built from vikabase-sdk
 // 0.99.0 exports, so a stand-in naming them is enough.
 const VENDORED_AIRAPP = `// vendored airapp
 export { detectAirAppRuntime, shouldUseLocalAirAppGateway, createAirAppRecords, airAppWriteMessage };`;
@@ -97,7 +97,7 @@ const NODE_PACKAGE = {
   private: true,
   type: "module",
   scripts: { dev: "node server.js", start: "node server.js" },
-  dependencies: { "busabase-sdk": "0.99.0" },
+  dependencies: { "vikabase-sdk": "0.99.0" },
   devDependencies: { "esbuild-wasm": "0.25.0" },
 };
 
@@ -115,9 +115,9 @@ const build = (runtime) => {
   // The browser half imports the three bundles at load whatever serves it, so a
   // Python app needs them as much as a Node one. Only the length is asserted for
   // the client, so a plausible stand-in is enough.
-  files["app/vendor/busabase-sdk.js"] = `// vendored\n${"x".repeat(10_050)}`;
-  files["app/vendor/busabase-airapp.js"] = VENDORED_AIRAPP;
-  files["app/vendor/busabase-airapp-gate.js"] = "// vendored gate";
+  files["app/vendor/vikabase-sdk.js"] = `// vendored\n${"x".repeat(10_050)}`;
+  files["app/vendor/vikabase-airapp.js"] = VENDORED_AIRAPP;
+  files["app/vendor/vikabase-airapp-gate.js"] = "// vendored gate";
   if (isNode) {
     files["package.json"] = JSON.stringify(NODE_PACKAGE, null, 2);
     files["server.js"] = NODE_SERVER;
@@ -175,16 +175,16 @@ describe("airapp template check — runtimes", () => {
     rmSync(path.join(root, "app/vendor"), { recursive: true });
     const result = run(root);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Missing: app\/vendor\/busabase-sdk\.js/);
+    assert.match(result.stderr, /Missing: app\/vendor\/vikabase-sdk\.js/);
     assert.match(result.stderr, /--runtime python/);
   });
 
   it("holds a Python app to the same helper rules as a Node one", () => {
     const root = build("python");
-    writeFileSync(path.join(root, "app/vendor/busabase-airapp.js"), "// bundle from an old SDK\n");
+    writeFileSync(path.join(root, "app/vendor/vikabase-airapp.js"), "// bundle from an old SDK\n");
     const result = run(root);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /busabase-airapp\.js lacks detectAirAppRuntime/);
+    assert.match(result.stderr, /vikabase-airapp\.js lacks detectAirAppRuntime/);
   });
 
   it("requires a Python app to be marked hosted-only and to say so standalone", () => {
@@ -291,7 +291,7 @@ export async function main() {
       path.join(root, "app/js/app.js"),
       `// content/*/base.json is generated from this config
 import { getRuntime } from "./runtime.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 export async function main() {
   const metrics = [
     ["Items", 3],
@@ -315,7 +315,7 @@ export const VERSION = 1;`,
     writeFileSync(
       path.join(root, "app/js/app.js"),
       `import { getRuntime } from "./runtime.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 const DOCS = "https://example.com/docs";
 export async function main() {
   const metrics = [
@@ -377,7 +377,7 @@ export async function main() {
     // With no ids in the config, the provider must resolve them itself.
     writeFileSync(
       path.join(appRoot, "app/js/providers/busabase-provider.js"),
-      `import { inspectProvisionedResources } from "../../vendor/busabase-airapp.js";
+      `import { inspectProvisionedResources } from "../../vendor/vikabase-airapp.js";
 export const load = async (client, config) => {
   const resources = await inspectProvisionedResources(client, config);
   // Resolved ids merged onto the declaration, which is where readLimit lives.
@@ -511,7 +511,7 @@ export const hosted = AIRAPP_HOSTED_RUNTIMES.has(airappRuntime);
     const root = build("node");
     writeFileSync(
       path.join(root, "app/js/runtime.js"),
-      `import { detectAirAppRuntime } from "../vendor/busabase-airapp.js";
+      `import { detectAirAppRuntime } from "../vendor/vikabase-airapp.js";
 const HOSTED = new Set(["nodepod", "local-node", "srt", "embed"]);
 export async function getRuntime() {
   const body = await detectAirAppRuntime();
@@ -529,7 +529,7 @@ export async function getRuntime() {
     const root = build("node");
     writeFileSync(
       path.join(root, "app/js/runtime.js"),
-      `import { detectAirAppRuntime } from "../vendor/busabase-airapp.js";
+      `import { detectAirAppRuntime } from "../vendor/vikabase-airapp.js";
 const WHATEVER = new Set(["nodepod", "srt"]);
 export async function getRuntime() {
   const body = await detectAirAppRuntime();
@@ -548,7 +548,7 @@ export async function getRuntime() {
     const root = build("node");
     writeFileSync(
       path.join(root, "app/js/runtime.js"),
-      `import { detectAirAppRuntime } from "../vendor/busabase-airapp.js";
+      `import { detectAirAppRuntime } from "../vendor/vikabase-airapp.js";
 const STORAGE_MODES = ["local", "browser"];
 export async function getRuntime() {
   const body = await detectAirAppRuntime();
@@ -581,7 +581,7 @@ export async function getRuntime() {
     const root = build("node");
     writeFileSync(
       path.join(root, "app/js/runtime.js"),
-      `import { detectAirAppRuntime } from "../vendor/busabase-airapp.js";
+      `import { detectAirAppRuntime } from "../vendor/vikabase-airapp.js";
 export const getRuntime = async () => {
   const mine = await fetch("__airapp/runtime").then((response) => response.json());
   return { ...(await detectAirAppRuntime()), ...mine };
@@ -613,7 +613,7 @@ export const getRuntime = async () => {
     writeFileSync(
       path.join(root, "app/js/app.js"),
       `import { getRuntime } from "./runtime.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 export async function main() {
   const metrics = [
     ["Items", 3],
@@ -632,7 +632,7 @@ export async function main() {
     writeFileSync(
       path.join(root, "app/js/app.js"),
       `import { getRuntime } from "./runtime.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 export async function main() {
   const metrics = [
     ["Items", 3],
@@ -651,7 +651,7 @@ export async function main() {
     writeFileSync(
       path.join(root, "app/js/app.js"),
       `import { getRuntime, shouldUseLocalGateway } from "./runtime.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 export async function main() {
   const metrics = [
     ["Items", 3],
@@ -666,14 +666,14 @@ export async function main() {
   });
 
   it("rejects an SDK that predates the AirApp helpers", () => {
-    // The app imports `busabase-sdk/airapp` from a vendored bundle; an older SDK
+    // The app imports `vikabase-sdk/airapp` from a vendored bundle; an older SDK
     // has none of it, so the failure would otherwise show up as a blank page.
     const root = build("node");
     writeFileSync(
       path.join(root, "package.json"),
       JSON.stringify({
         ...NODE_PACKAGE,
-        dependencies: { "busabase-sdk": "0.98.0" },
+        dependencies: { "vikabase-sdk": "0.98.0" },
       }),
     );
     const result = run(root);
@@ -687,7 +687,7 @@ export async function main() {
       path.join(root, "package.json"),
       JSON.stringify({
         ...NODE_PACKAGE,
-        dependencies: { "busabase-sdk": "0.100.2" },
+        dependencies: { "vikabase-sdk": "0.100.2" },
       }),
     );
     const result = run(root);
@@ -696,10 +696,10 @@ export async function main() {
 
   it("rejects a vendored AirApp bundle built from an SDK without the helpers", () => {
     const root = build("node");
-    writeFileSync(path.join(root, "app/vendor/busabase-airapp.js"), "// old bundle");
+    writeFileSync(path.join(root, "app/vendor/vikabase-airapp.js"), "// old bundle");
     const result = run(root);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /busabase-airapp\.js lacks detectAirAppRuntime/);
+    assert.match(result.stderr, /vikabase-airapp\.js lacks detectAirAppRuntime/);
   });
 
   // Each shape below shipped in a real AirApp (2026-10 layout migration).
@@ -790,7 +790,7 @@ export async function loadMore(cursor) {
     const root = build("node");
     writeFileSync(
       path.join(root, "server.js"),
-      `import { createBusabaseAirAppLocalGateway } from "busabase-sdk/airapp-node";
+      `import { createBusabaseAirAppLocalGateway } from "vikabase-sdk/airapp-node";
 const gateway = createBusabaseAirAppLocalGateway({});
 // One day this will call readBusabaseAirAppRuntime() from the SDK.
 const airappRuntime = "";

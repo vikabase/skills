@@ -5,7 +5,7 @@ Use these standards after the product blueprint is approved. They are the techni
 ## Runtime And Module Boundaries
 
 - Use Hono as the small server and vanilla HTML/CSS/JavaScript in the browser.
-- Bundle the exact installed `busabase-sdk` into the reviewed source during scaffolding. Production `start` only starts the server.
+- Bundle the exact installed `vikabase-sdk` into the reviewed source during scaffolding. Production `start` only starts the server.
 - Keep the HTML shell small. Split browser code once a file becomes difficult to review, usually around 300 to 500 lines.
 - Recommended modules are `state`, `provider`, `router`, `render`, `screens`, `components`, and `messages`/`i18n`. A small app may combine adjacent responsibilities.
 - Keep Demo and VikaBase providers behind the same read/action contract. Demo is deterministic; Live never silently falls back to Demo.

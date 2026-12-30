@@ -8,7 +8,7 @@ Read the `vikabase` skill first (where to find it: "Always read the `vikabase` s
 `SKILL.md`). For Cloud, use the already-selected `vikabase-cli` connection or local
 shell environment, confirm the selected Space, and sanitize all connection reporting. If no
 credential exists, sign in with the two-turn flow in the `vikabase` skill's `references/connect-and-space.md`
-(`vikabase-cli login --no-wait`, then `--resume-code` in a later turn); never ask for a key in chat.
+(`vikabase-cli login --no-wait`, then `login --resume` in a later turn); never ask for a key in chat.
 
 Never print `~/.vikabase-cli/.env`, API keys, cookies, or authorization headers.
 
@@ -63,10 +63,10 @@ different, more common case is a delegated App-in-Skill's already-built `<skill-
 reviewed once, unchanged — that needs to exist in a Space that has never had it, or needs its latest
 local edits pushed to a Space that already has an older copy. Hand-constructing the CR above for that
 case is what turned every reinstall into an agent session instead of a script (see the 2026-08-18
-handoff report referenced in `busabase-sdk`'s `airapp.ts` changelog). Use `publishAirApp` instead:
+handoff report referenced in `vikabase-sdk`'s `airapp.ts` changelog). Use `publishAirApp` instead:
 
 ```ts
-import { provisionDeclaredResources, publishAirApp } from "busabase-sdk/airapp";
+import { provisionDeclaredResources, publishAirApp } from "vikabase-sdk/airapp";
 
 await provisionDeclaredResources(client, config); // Folder + Bases, autoMerge: true, unchanged
 const result = await publishAirApp(client, config, files); // files: [{ path, content, mimeType? }]

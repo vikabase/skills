@@ -389,7 +389,7 @@ building. **Errors** break an installing user or publish someone's credentials.
 fails on them too.
 
 The rules live where they are versioned with what they check: the AirApp contract
-in `busabase-sdk/airapp-check` (beside the runtime it is about, so the two cannot
+in `vikabase-sdk/airapp-check` (beside the runtime it is about, so the two cannot
 drift), the format rules in `busabase-package/audit`. `check` composes them and
 owns none of its own.
 

@@ -1,5 +1,5 @@
-import { airAppWriteMessage } from "../vendor/busabase-airapp.js";
-import { createAirAppConnectGate } from "../vendor/busabase-airapp-gate.js";
+import { airAppWriteMessage } from "../vendor/vikabase-airapp.js";
+import { createAirAppConnectGate } from "../vendor/vikabase-airapp-gate.js";
 import { appConfig } from "./config.js";
 import { messages } from "./messages.js";
 import { getProvider } from "./providers/index.js";
@@ -508,7 +508,7 @@ async function submitAction(event) {
   }
 }
 
-// Connection UX Contract gate — `busabase-sdk/airapp-gate`, configured. The
+// Connection UX Contract gate — `vikabase-sdk/airapp-gate`, configured. The
 // three screens (connect / choose a Space / initialize the workspace), the
 // state machine behind them, and their stylesheet all live in the SDK; only
 // this app's name and demo escape hatch are its own. `shouldGate` is passed

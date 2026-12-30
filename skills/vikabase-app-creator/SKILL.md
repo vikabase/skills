@@ -8,6 +8,8 @@ description: >-
   a vikabase template or template skill, and for auditing, upgrading, extending, or migrating an
   identified AirApp, including approved changes to its UI, files, Folder, Bases, Views, data, and
   related native resources while preserving everything outside the requested scope.
+metadata:
+  version: "1.21.0"
 ---
 
 # VikaBase App Creator
@@ -70,18 +72,18 @@ copies are generated from this one on every publish, so only their name and desc
   could produce itself — see "Is There Source Here At All?" in `references/maintenance.md`. A `dist`-only
   push with no producer in the tree and no source findable anywhere is a Stop Condition, not a base to
   build on: never patch a minified bundle to satisfy a requested change.
-- Resolve the latest published `busabase-sdk` (0.99.0 or newer), verify that it exports
-  `createBusabaseClient`, the local AirApp OAuth gateway, `describeBusabaseAirAppRuntime`, the Node
-  credential-store entry, and the browser AirApp helpers on `busabase-sdk/airapp`
+- Resolve the latest published `vikabase-sdk` (0.99.0 or newer), verify that it exports
+  `createVikaBaseClient`, the local AirApp OAuth gateway, `describeBusabaseAirAppRuntime`, the Node
+  credential-store entry, and the browser AirApp helpers on `vikabase-sdk/airapp`
   (`detectAirAppRuntime`, `createAirAppRecords`, `airAppWriteMessage`), then pin the exact version in
   the generated app. The scaffold does all of this and refuses an older SDK.
 - **Use the SDK's AirApp helpers; do not write your own.** The runtime probe, the record reads and
   writes, and the "saved or waiting for review" outcome and sentence all come from
-  `busabase-sdk/airapp`, which the scaffold already vendors as `app/vendor/busabase-airapp.js`
+  `vikabase-sdk/airapp`, which the scaffold already vendors as `app/vendor/vikabase-airapp.js`
   (`detectAirAppRuntime`, `createAirAppRecords`, `toAirAppWriteOutcome`, `airAppWriteMessage`). A
   per-app copy of any of them is how the same bug ended up fixed by hand in dozens of apps.
   `references/runtime-and-sdk.md` says how each is used.
-- Use `createBusabaseClient` against `window.location.origin` in browser code. Never hard-code an
+- Use `createVikaBaseClient` against `window.location.origin` in browser code. Never hard-code an
   absolute VikaBase URL, never use the obsolete `/__busabase_api__/` bridge prefix, and never put an
   API key, Bearer token, OAuth token, session cookie, or secret in browser code
   or AirApp files. Only loopback local development uses the Hono OAuth boundary defined in
@@ -92,7 +94,7 @@ copies are generated from this one on every publish, so only their name and desc
 - In `create`, access only resources created during this run. In `maintain`, use exact existing resource ids and explicitly materialize ids for newly approved resources; never discover or repurpose unrelated resources by a matching name or slug. Model new concerns with native VikaBase resources.
 - Declare third-party integrations and Vault requirements in the blueprint without values. Browser AirApps cannot receive Secret plaintext. Secret-consuming work belongs in an approved server runtime: a Site Worker using explicitly configured environment bindings, an authorized remote AirApp startup environment, or a trusted Workflow/Agent integration. Follow `references/runtime-and-sdk.md` § Site secrets and environment bindings; declaring a requirement alone does not configure a binding.
 - Load persistent application configuration and workflow/domain state from VikaBase through
-  `busabase-sdk`, choosing native nodes by capability: Folder/Node for hierarchy and identity, Base
+  `vikabase-sdk`, choosing native nodes by capability: Folder/Node for hierarchy and identity, Base
   and View for structured operational state, Doc for durable narrative configuration, Drive/File for
   assets, and Vault references for secrets. Generated local config may contain exact materialized ids,
   procedure allowlists, limits, schema versions, and non-secret readiness metadata only. Do not use
@@ -174,7 +176,7 @@ First distinguish a **reinstall** from `create`/`maintain`: does a complete, alr
 bundle exist on disk (a delegated App-in-Skill's `<skill-root>/app/`, or any other pre-built,
 previously-reviewed project) that just needs to exist in *this* Space — no interview, no new
 blueprint, the code is not changing? If so, skip the rest of this workflow and use
-`publishAirApp` from `busabase-sdk/airapp` (see `references/deployment-and-review.md` §
+`publishAirApp` from `vikabase-sdk/airapp` (see `references/deployment-and-review.md` §
 "Reinstalling An Already-Built Bundle"). It resolves the Folder from `provisionDeclaredResources`'s
 declaration, creates the AirApp when the Space has never had it or proposes an update when it does,
 and lands permission-aware like every other write — merged outright when the credential can write
@@ -383,7 +385,7 @@ project, and the inner directory is the AirApp static file tree. The scaffold st
 overwrite a non-empty directory; update an existing canonical project through maintain mode instead
 of replacing it blindly.
 
-The scaffold refuses an unmaterialized blueprint. It copies the tested Hono/vanilla shell, pins the resolved SDK (0.99.0 or newer), writes exact Folder/Node/Base/View/resource ids plus non-secret Vault requirements into deployment config, installs dependencies, verifies the SDK client export and the browser AirApp helpers, creates the browser bundles (`app/vendor/busabase-sdk.js` for the client, `busabase-airapp.js` for the AirApp helpers, `busabase-airapp-gate.js` for the connect gate), and creates a lockfile. The bundles are part of the reviewed AirApp source so Nodepod does not run a build tool. Customize the generated domain UI and projections to match the approved blueprint; do not leave generic placeholder labels or demo entities in production mode.
+The scaffold refuses an unmaterialized blueprint. It copies the tested Hono/vanilla shell, pins the resolved SDK (0.99.0 or newer), writes exact Folder/Node/Base/View/resource ids plus non-secret Vault requirements into deployment config, installs dependencies, verifies the SDK client export and the browser AirApp helpers, creates the browser bundles (`app/vendor/vikabase-sdk.js` for the client, `vikabase-airapp.js` for the AirApp helpers, `vikabase-airapp-gate.js` for the connect gate), and creates a lockfile. The bundles are part of the reviewed AirApp source so Nodepod does not run a build tool. Customize the generated domain UI and projections to match the approved blueprint; do not leave generic placeholder labels or demo entities in production mode.
 
 Node scaffolds also include a read-only Worker website alongside the Node preview server. Ship
 `airapp.json`, `site-worker.js`, the built `vendor/worker.js`, and `app/`; run `npm run build:site`
@@ -474,14 +476,14 @@ Do not declare a `port`. Without one the host engine hands the app a free port i
 Python app on that machine, or anything else already on 3000, die with `Address already in use`.
 
 **The browser half needs the same three bundles as a Node app.** `app/index.html` and `app/js/` import
-`app/vendor/busabase-sdk.js`, `busabase-airapp.js` and `busabase-airapp-gate.js` at load. A Python
+`app/vendor/vikabase-sdk.js`, `vikabase-airapp.js` and `vikabase-airapp-gate.js` at load. A Python
 app has no `package.json` to run `build:sdk` from, so the scaffold builds them in a throwaway
 directory from the template's own `build:sdk` script and copies them into `app/vendor/`. Without
 them the app opens as an empty page with a 404 for the gate bundle as the only clue; `node
 scripts/check.mjs` now fails on their absence.
 
 **A Python AirApp is hosted-only, and this is not a gap to work around.** The `/auth/*` routes and
-the credentialled `/api/v1` proxy in `server.js` come from `busabase-sdk`'s local AirApp OAuth
+the credentialled `/api/v1` proxy in `server.js` come from `vikabase-sdk`'s local AirApp OAuth
 gateway, and exist so an app running *outside* VikaBase can obtain a credential of its own. That
 gateway is deliberately not reimplemented in Python: porting an auth flow into a second language is
 how two implementations drift, and the one that drifts is a security boundary.
@@ -503,14 +505,17 @@ For an explicitly selected `local-preview`, run `pnpm dev`, open the actual loca
 
 In local-preview mode, verify against **real** data before submitting anything. Open the local URL without
 `?demo=1`, choose VikaBase Cloud or enter a custom VikaBase origin, and complete the browser OAuth
-flow. Do not require a CLI login, device code, or pasted API key for this interactive path.
+flow. Do not require a CLI login, device code, or pasted Agent key for this interactive path.
 
 Environment bootstrap remains available for non-interactive CI and explicit operator testing:
 
 ```bash
-VIKABASE_BASE_URL=https://vikabase.com \
-  VIKABASE_API_KEY=… VIKABASE_SPACE_ID=… pnpm dev              # Cloud
+# Cloud: the operator or CI has already set VIKABASE_API_KEY and VIKABASE_SPACE_ID
+VIKABASE_BASE_URL=https://vikabase.com pnpm dev
 ```
+
+Never write a key into a command, a file or the chat, and never ask for one to be pasted. If those two
+are not set, use the browser sign-in above.
 
 Confirm the configured Bases return real records. The interactive local path authenticates the user
 through a delegated API permission grant; the deployed AirApp instead uses the viewer's ambient
@@ -720,7 +725,7 @@ Stop and ask for direction when:
 - in `create`, the user has not approved the blueprint;
 - a requested action would bypass ChangeRequests;
 - live API behavior conflicts with this Skill;
-- the SDK lacks `createBusabaseClient` or fails Nodepod validation;
+- the SDK lacks `createVikaBaseClient` or fails Nodepod validation;
 - Cloud Run cannot be verified after merge;
 - in `maintain`, the deployed tree is build output with no producer in it and no source findable
   anywhere — see "Is There Source Here At All?" in `references/maintenance.md`.

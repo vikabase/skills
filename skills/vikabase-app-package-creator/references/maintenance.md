@@ -155,8 +155,8 @@ Preserve outside the requested scope:
 
 Do not create a replacement workspace or touch unrelated resources merely because maintenance mode
 was selected. For runtime migrations, update the necessary client, provider, server, bundle,
-config, lockfile, and checks. Current AirApps use the exact-pinned `busabase-sdk`,
-`createBusabaseClient`, same-origin `/api/v1`, relative assets, and no `/__busabase_api__/` prefix or
+config, lockfile, and checks. Current AirApps use the exact-pinned `vikabase-sdk`,
+`createVikaBaseClient`, same-origin `/api/v1`, relative assets, and no `/__busabase_api__/` prefix or
 browser credential.
 
 For legacy projects without a blueprint, treat the canonical deployment config as the maintenance
@@ -197,7 +197,7 @@ red here is worse than no check, because it argues for stopping work that should
 proxy. Use an
 already-selected CLI or shell credential without printing it; when absent, sign in with the
 two-turn flow in the `vikabase` skill's `references/connect-and-space.md` (`vikabase-cli login --no-wait`, then
-`--resume-code` in a later turn), never a key pasted into chat.
+`login --resume` in a later turn), never a key pasted into chat.
 
 Exercise changed behavior at desktop and 390px when the UI changed. For a runtime-only migration,
 prove the existing UI still loads and the request plan stays within every configured Base's

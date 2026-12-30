@@ -39,9 +39,9 @@ const required = [
   // the files -- `airapp-kit scaffold --runtime python` builds them. Leaving
   // them out of this list is how a Python app passed its check and then opened
   // as an empty page, with a 404 for the gate bundle as the only clue.
-  "app/vendor/busabase-sdk.js",
-  "app/vendor/busabase-airapp.js",
-  "app/vendor/busabase-airapp-gate.js",
+  "app/vendor/vikabase-sdk.js",
+  "app/vendor/vikabase-airapp.js",
+  "app/vendor/vikabase-airapp-gate.js",
   "airapp-blueprint.json",
   "app/index.html",
   "app/styles.css",
@@ -86,9 +86,9 @@ if (!configMatch) throw new Error("Generated config must export one JSON appConf
 const appConfig = JSON.parse(configMatch[1]);
 // Everything from here to the end of this block is about an npm project, so it
 // runs only for one.
-const sdkVersion = isNode ? packageJson.dependencies?.["busabase-sdk"] || "" : "";
+const sdkVersion = isNode ? packageJson.dependencies?.["vikabase-sdk"] || "" : "";
 if (isNode && !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(sdkVersion))
-  throw new Error("busabase-sdk must use an exact version.");
+  throw new Error("vikabase-sdk must use an exact version.");
 // Scan BOTH dependency maps: a bundler declared under devDependencies is just as unable to
 // boot under Nodepod as one under dependencies, and only `dependencies` was being checked.
 const declaredDeps = { ...packageJson.dependencies, ...packageJson.devDependencies };
@@ -119,10 +119,10 @@ if (!isNode) {
   if (!manifest.start.includes(serverFile))
     throw new Error(`airapp.json's start command must run ${serverFile}.`);
 }
-if (contents["app/vendor/busabase-sdk.js"].length < 10_000)
+if (contents["app/vendor/vikabase-sdk.js"].length < 10_000)
   throw new Error("Browser SDK bundle is missing or incomplete.");
 // The AirApp helpers (runtime probe, record reads/writes, write outcome) come
-// from `busabase-sdk/airapp`, vendored the same way as the client. A bundle built
+// from `vikabase-sdk/airapp`, vendored the same way as the client. A bundle built
 // from an older SDK lacks them, and the app then fails in the browser rather
 // than here.
 const AIRAPP_HELPERS = [
@@ -142,14 +142,14 @@ const olderThan = (version, floor) => {
 // Only a Node app records which SDK it was built against, in package.json.
 if (isNode && olderThan(sdkVersion, MIN_SDK_VERSION))
   throw new Error(
-    `busabase-sdk ${sdkVersion} has no AirApp helpers (busabase-sdk/airapp); use ${MIN_SDK_VERSION.join(".")} or newer.`,
+    `vikabase-sdk ${sdkVersion} has no AirApp helpers (vikabase-sdk/airapp); use ${MIN_SDK_VERSION.join(".")} or newer.`,
   );
 const missingHelper = AIRAPP_HELPERS.find(
-  (name) => !contents["app/vendor/busabase-airapp.js"].includes(name),
+  (name) => !contents["app/vendor/vikabase-airapp.js"].includes(name),
 );
 if (missingHelper)
   throw new Error(
-    `app/vendor/busabase-airapp.js lacks ${missingHelper}; rebuild it against busabase-sdk ${MIN_SDK_VERSION.join(".")} or newer (\`npm run build:sdk\`, or scaffold again with --runtime python).`,
+    `app/vendor/vikabase-airapp.js lacks ${missingHelper}; rebuild it against vikabase-sdk ${MIN_SDK_VERSION.join(".")} or newer (\`npm run build:sdk\`, or scaffold again with --runtime python).`,
   );
 if (!["cloud", "desktop"].includes(appConfig.deployment))
   throw new Error("Invalid deployment mode.");
@@ -225,7 +225,7 @@ const browserSource = [
   contents["app/js/providers/busabase-provider.js"],
 ].join("\n");
 
-if (!browserSource.includes("createBusabaseClient")) throw new Error("SDK client missing.");
+if (!browserSource.includes("createVikaBaseClient")) throw new Error("SDK client missing.");
 // The mirror obligation of a runtime binding: with no ids to use, the app must
 // resolve them, and by the stamped resourceKey rather than by listing the Space
 // and matching a name. An app that does neither loads nothing.
@@ -409,7 +409,7 @@ if (!/getRuntime\s*\(/.test(contents["app/js/app.js"]))
 // `__airapp/runtime` brings that back.
 if (!/\bdetectAirAppRuntime\s*\(/.test(stripComments(contents["app/js/runtime.js"])))
   throw new Error(
-    "runtime.js must probe through the SDK's detectAirAppRuntime() (busabase-sdk/airapp), not a probe of its own.",
+    "runtime.js must probe through the SDK's detectAirAppRuntime() (vikabase-sdk/airapp), not a probe of its own.",
   );
 if (/\bfetch\s*\(\s*["'`][^"'`]*__airapp\/runtime/.test(withoutComments))
   throw new Error(
@@ -572,7 +572,7 @@ if (/Bearer/i.test(browserDownloads)) throw new Error("Bearer header found in br
 if (/Bearer\s+(?!\$\{)[A-Za-z0-9_-]{8,}/.test(serverSource))
   throw new Error(`Literal Bearer token found in ${serverFile}.`);
 // The OAuth gateway is what lets a STANDALONE app obtain a credential of its
-// own. It lives in busabase-sdk and is not reimplemented per language — porting
+// own. It lives in vikabase-sdk and is not reimplemented per language — porting
 // an auth flow into a second language is how two implementations drift, and the
 // one that drifts is a security boundary. So a Node app must use it, and a
 // non-Node app must be honest that it has none rather than 404ing at /auth/*
@@ -594,7 +594,7 @@ if (isNode) {
     `${serverFile} must answer /auth/* with an explanation that this runtime is hosted-only.`,
   );
 }
-// Space selection now lives in busabase-sdk/airapp-gate's createAirAppConnectGate(),
+// Space selection now lives in vikabase-sdk/airapp-gate's createAirAppConnectGate(),
 // not hand-rolled per app — see runtime-and-sdk.md. Assert adoption, not the retired
 // literal route string (that now lives only in the vendored SDK bundle).
 // Both runtimes mount the gate. For a Node app it walks the user through obtaining
@@ -602,7 +602,7 @@ if (isNode) {
 // the user is told so (server.py answers /auth/* with the explanation) instead of
 // the app calling /api/v1 with no credential and failing in a way nobody can act on.
 if (!contents["app/js/app.js"].includes("createAirAppConnectGate"))
-  throw new Error("Browser setup must use busabase-sdk/airapp-gate's createAirAppConnectGate().");
+  throw new Error("Browser setup must use vikabase-sdk/airapp-gate's createAirAppConnectGate().");
 // A Python host has no OAuth gateway, so its app is hosted-only. The gate cannot
 // say so on its own (it reads a missing /auth/status as "hosted" and steps aside),
 // so the config marks the app and app.js must stop with the explanation, rather
@@ -621,5 +621,5 @@ if (appConfig.readOnly && appConfig.permissions.change_request_procedures.length
 
 console.log(
   `AirApp checks OK (${runtime}). ${appConfig.demoRecords.length} demo records;` +
-    `${isNode ? ` busabase-sdk ${sdkVersion};` : ""} ${appConfig.deployment} deployment.`,
+    `${isNode ? ` vikabase-sdk ${sdkVersion};` : ""} ${appConfig.deployment} deployment.`,
 );

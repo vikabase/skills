@@ -1,4 +1,4 @@
-import { createBusabaseClient } from "../vendor/busabase-sdk.js";
+import { createVikaBaseClient } from "../vendor/vikabase-sdk.js";
 
 import { appConfig } from "./config.js";
 
@@ -17,7 +17,7 @@ import { appConfig } from "./config.js";
  * holds one.
  */
 export function createRuntimeClient() {
-  return createBusabaseClient({
+  return createVikaBaseClient({
     baseUrl: window.location.origin,
     ...(appConfig.spaceId ? { spaceId: appConfig.spaceId } : {}),
   });

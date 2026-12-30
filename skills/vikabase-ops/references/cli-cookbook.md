@@ -141,6 +141,15 @@ npx --yes vikabase-cli@latest bases create-field --base-id <base-id> --slug docs
 # {"docs":[{"assetId":"...","attachmentId":"...","url":"...","fileName":"main.pdf","mimeType":"application/pdf","size":1234,"path":"contracts/2026/main.pdf"}]}
 # Moving a file = rewriting its "path" in a record update; send the whole array back.
 
+# skill fields store exactly what a drive field does, with SKILL.md at the root. To use the skill in
+# a cell, read the record, then each file's text by its assetId (`assets read-lines`), and treat the
+# record's other fields as the context of the job. To change it, upload the new file, swap only that
+# file's entry, and leave every other entry and other records' cells alone:
+npx --yes vikabase-cli@latest bases create-field --base-id <base-id> --slug playbook --name "Playbook" --field-type skill
+# prompts of its own for that column, offered in every record's cell (the target line names the
+# record). Needs write access; replaces the whole list. One record's own steps go in its SKILL.md:
+npx --yes vikabase-cli@latest nodes set-agent-prompts --node-id <base-node-id> --field-id <field-id> --file prompts.json
+
 # appUser fields (VikaBase Cloud) hold ONE app user id ("apu_…") — an end user who signed in to an
 # AirApp of this space, not a member. The value is a plain string; the UI shows their email. An app's
 # server can pass this field as `ownerField` to `app-users records/query`. Template export drops the
@@ -199,7 +208,7 @@ npx --yes vikabase-cli@latest grep --pattern "60-day notice" --sources files --o
 - Write the record before `put-text`. A file that is not on any record yet is refused with
   `Asset not found`, even for a write-level key. Until the text lands the file shows up in `missing`.
 - `put-text` needs a write-level key. A changeRequest or read key is refused with
-  `This API key's permission level (changeRequest) does not allow workbench.assets.putText`. A
+  `This Agent key's permission level (changeRequest) does not allow workbench.assets.putText`. A
   changeRequest record also stays in review and does not mount its file until it is merged, so ask
   someone with a write-level key to run `put-text` after the merge, and say the text is not supplied
   yet. Don't report the file as searchable.
@@ -290,12 +299,17 @@ is the `node_create` tool's `agentPrompts` argument, or the `nodes.updateAgentPr
 
 ### How a record reads: record layouts
 
-A record layout is a named reading order for one Base: a few compact fields pinned under the
-title, then optional groups. It is presentation only. It changes no data and gives nobody access.
+A record layout is a named reading order for one Base, with optional pins under the title
+and optional groups. It changes no data and gives nobody access.
 Reach for it when the user says what they want to see first on a record ("pin the balance and the
 due date, group the contract and invoices under Billing"), not to add or remove fields. It is not
 a View: `views change-request` changes which columns a table grid shows, a layout changes how one
 record page reads.
+
+When planning a Base, you can offer a layout alongside the fields. For example, “Would you
+like finance to see the balance first when they open a customer?” A suggestion needs the
+user's agreement before you submit it. A clear request to create a layout already qualifies.
+Wait for the Base to exist, then match the request to real fields and reuse a suitable layout.
 
 ```bash
 # Read first: the Base's fields (use each one once, by id or slug) and the layouts it already has.
@@ -316,16 +330,14 @@ npx --yes vikabase-cli@latest record-layouts change-request --action create --ba
   --message "Pin balance and due date; group billing files"
 ```
 
-- **Pin 3 or 4 fields, 8 at most**; a wide screen fits 4 per row. Three or four is advice: the
-  server accepts any number from none to 8, so pin exactly what the user named. Only compact
+- **Pin up to 8 fields.** Choose them for the user's task. Only compact
   fields can be pinned: text, number, date, checkbox, select, member, app user, URL, email,
   phone, formula and the system time, user and auto-number fields. Files (attachment and drive
   columns), long text, relations and lookups cannot be pinned: they stay in the body, or go in
   a group.
-- **Groups are what the user asked for, nothing more.** The one exception is a field they asked to
-  pin that cannot be pinned: put it in a group right below the pins and say so in your reply.
-  A record then reads: title, pinned fields, groups in the order given, then the fields in no
-  group in Base order, one per row. Empty fields keep their place.
+- **Create only requested groups.** If a requested pin cannot be pinned, explain why and
+  offer to place it in the body. Ungrouped fields follow the pins and requested groups in
+  Base order, one per row. Empty fields keep their place.
 - **The server rejects the write (400)** for an unknown field, the primary field (it is already the
   title), a field listed twice, or a pin on a type that cannot be pinned (`Cannot pin a
   attachment field: contract`). `--dry-run` does not run those checks, so read the error and fix
@@ -335,17 +347,23 @@ npx --yes vikabase-cli@latest record-layouts change-request --action create --ba
   `record-layouts list --status archived` and bring it back with `--action restore`.
 - A write-capable key merges at once. Add `--require-review` when you want someone to look first.
   When it lands, the response is the layout itself: `materialized: true` says it is live, `id` is
-  the value `?layout=` takes, and slugs have been turned into field ids. (Its `status` is the
-  layout's own, `active`, not a review status.)
+  the value of the `layout` query parameter, and slugs have been turned into field ids.
+  (Its `status` is the layout's own, `active`, not a review status.)
 - **No layout is a default for everyone.** Nothing makes a layout the one every reader sees: a
   person picks one from the selector at the top of a record, and their browser remembers the
   choice for that Base. Say so when the user asks for "everyone", and offer the link below.
-- To show or share a merged layout, append `?layout=<layout-id>` to the dashboard record page
-  address. A layout has no page of its own, so the usual "link to the exact result" does not apply
-  unless the user wants to share it: then link a record already in the conversation, or ask
-  which one. Do not pick an arbitrary record to send to someone else; it may be one they should
-  not see. A renamed layout still opens; one that no longer exists falls back to the built-in
-  default. (Not tested on embed links.)
+- A layout has no page of its own. To preview or share a merged layout, use a record link
+  the user supplied or ask which record to share. Never pick an arbitrary record to send
+  to someone else. Set or replace the `layout` query parameter with the layout ID, keeping
+  all other query parameters and the URL fragment (hash). A renamed layout still opens.
+  A missing layout falls back to the built-in default. (Not tested on embed links.)
+
+```js
+const url = new URL("https://example.org/base/customers/calendar?space=tnl_test&record=rec_dialog&layout=old#invoice");
+url.searchParams.set("layout", "layout_billing");
+console.log(url.href);
+// https://example.org/base/customers/calendar?space=tnl_test&record=rec_dialog&layout=layout_billing#invoice
+```
 
 ### Preview a write before you send it
 
@@ -453,6 +471,24 @@ Content verification and the observed concurrency baseline are separate: the con
 compares recorded values and does not establish byte integrity. The server still performs
 the final conflict and permission checks.
 
+### Find out who uploaded a file
+
+Read it from the listing; do not page through Change Requests to infer it:
+
+```bash
+npx --yes vikabase-cli@latest nodes files --kind drive --node-id <node-id> --limit 100 --output json
+```
+
+Each file carries `createdBy` (the actor id that first uploaded it) and `createdByUser` (name and
+avatar, or null when the id matches no known user). `GET /assets` and `GET /assets/{assetId}` carry
+the same two fields, and `GET /nodes/{nodeId}` answers who created the node itself under
+`attribution`. State the limits with the answer: replacing a file at the same path keeps its first
+uploader, and an upload made with someone's Agent key can be recorded under that person.
+
+If `createdBy` is absent, the server is older or this is a public share or embed read. Do not
+report that VikaBase does not record uploaders. An older server may still return it on file results
+from `GET /search`, as `createdBy`.
+
 ### Update node metadata with typed or raw commands
 
 The typed flag accepts a flat metadata object. Raw PATCH sends the HTTP body directly,
@@ -470,7 +506,7 @@ and the live server contract to check support; an updated skill alone does not u
 
 ### When a 403 says you lack permission
 
-The error envelope's `hint` names the endpoint and the API-key level it needs, read from the same
+The error envelope's `hint` names the endpoint and the Agent-key level it needs, read from the same
 policy the server enforces. `vikabase-cli schema <id>` shows that level too. Levels are ordered
 `read` < `changeRequest` < `write` < `manage`; a `changeRequest` key can propose but deliberately
 cannot merge its own proposal, which is the approval model working as designed, not a bug to
@@ -514,13 +550,13 @@ npx --yes vikabase-cli@latest vault run --profile task-x --name DB_URL:DATABASE_
   (missing, or not readable by this key; the error does not say which), `3` means the key may not
   read the Vault (`read`-level keys, a viewer reading Space values, MCP), and `7` means the key's
   Vault reads are paused after repeated misses. `vault run` never retries a `7`.
-- One API key per task works well. The user adds the secret to that key in **Account Settings →
-  Vault** (an API key override). Values resolve personal → Space → API key, most specific wins.
+- One Agent key per task works well. The user adds the secret to that key in **Account Settings →
+  Vault** (an Agent key override). Values resolve personal → Space → Agent key, most specific wins.
   The stderr line names the layer each value came from.
 - The REST call behind it is `POST /api/v1/vault/runtime` with `{"names": [...]}`. It returns the
   values in the response body, so do not call it from an agent shell: the output would enter your
   context. `GET /api/v1/vault/runtime` (the old full export) answers `405`, and `/api/v1/vault`
-  (list/replace/clear) refuses every API key.
+  (list/replace/clear) refuses every Agent key.
 
 ## 2. `curl` — quick, zero install
 
@@ -568,5 +604,5 @@ deliverable is code that talks to VikaBase, hand off:
 
 | You are… | Use |
 | --- | --- |
-| Writing TypeScript/JavaScript against the API | `busabase-sdk` — `createBusabaseClient({ baseUrl, apiKey })`. One client, fully typed against the same contract `/api/v1` serves. It is the only client the SDK ships. It carries the same embed-link surface you use from the shell: `client.embedLinks.create({ type: "node", typeId, expiresInMinutes: 1440 })` (or `type: "change-request"` / `"record-detail"`) returns `{ url, iframeUrl, expiresAt }`, so code that writes on a user's behalf can hand back a no-login link when one is wanted. Mint one only in the cases [links.md](links.md) lists (the default result link is the plain dashboard URL); then request 24 hours unless the user specifies another supported duration, and label the actual expiry from `expiresAt`. |
+| Writing TypeScript/JavaScript against the API | `vikabase-sdk` — `createVikaBaseClient({ baseUrl, apiKey })`. One client, fully typed against the same contract `/api/v1` serves. It is the only client the SDK ships. It carries the same embed-link surface you use from the shell: `client.embedLinks.create({ type: "node", typeId, expiresInMinutes: 1440 })` (or `type: "change-request"` / `"record-detail"`) returns `{ url, iframeUrl, expiresAt }`, so code that writes on a user's behalf can hand back a no-login link when one is wanted. Mint one only in the cases [links.md](links.md) lists (the default result link is the plain dashboard URL); then request 24 hours unless the user specifies another supported duration, and label the actual expiry from `expiresAt`. |
 | Creating or continuously evolving a VikaBase **AirApp** (an app that runs inside a workspace) | the `vikabase-app-creator` skill — it owns identity checks, approved resource/schema/UI changes, scaffolding/runtime upgrades, data-access budgets, and the review flow. Don't hand-roll one from here. |
