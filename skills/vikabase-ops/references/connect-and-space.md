@@ -1,9 +1,23 @@
 # Connect, sign in, and target the right space
 
-## Cloud
+## Am I in?
 
-Use https://vikabase.com and the account selected by `vikabase-cli login`. Cloud requests require
-authorization. Load the selected credentials from `~/.vikabase-cli/.env` without printing them.
+Never assume. Ask before the first write:
+
+```bash
+npx --yes vikabase-cli@latest whoami --output json
+```
+
+- **It names a user and their spaces**: go ahead, and name one space on each request (below).
+- **`401`**: there is no key, or it no longer works. An expired key is extended through the link in the
+  message; otherwise sign in as below.
+
+Trust this command, not a request you wrote yourself: without the key every call answers `401`, even
+when you are signed in.
+
+Use https://vikabase.com and the account selected by `vikabase-cli login`. Calling the API directly needs
+`Authorization: Bearer $VIKABASE_API_KEY`, and usually `x-busabase-space`. Both come from
+`~/.vikabase-cli/.env`; load them without printing them.
 
 ## Signing in: the two-turn device flow (the agent path)
 

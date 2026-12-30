@@ -7,7 +7,7 @@ description: >-
   in full. Connection and write rules come from the companion `vikabase` skill, and this entry says
   how to get it when it is not installed.
 metadata:
-  version: "1.19.1"
+  version: "1.21.0"
 ---
 
 # VikaBase App Creator
